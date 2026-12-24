@@ -90,3 +90,12 @@ prm-rtl8029.device history
 
   FIXED: Frames still waiting in the transmit slots are returned with
          S2ERR_OUTOFSERVICE when the unit goes offline.
+
+2.1 (24.12.2026)
+
+  ADDED: Support for openpci.library (version 40). It is opened first and gives
+         the card, its registers and its interrupt. prometheus.library is
+         opened only when openpci.library does not open.
+
+  FIXED: Opening a unit without a card wrote 4 zero bytes outside the memory
+         of the driver.

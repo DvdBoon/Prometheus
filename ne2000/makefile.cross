@@ -31,7 +31,7 @@ cross/driver_cross.c: driver.c
 	    -e 's/^long DevReserved(void);/LONG DevReserved(void);/' \
 	    driver.c > $@
 
-cross/driver.o: cross/driver_cross.c ne2000.h rev.h cross/faststring.h
+cross/driver.o: cross/driver_cross.c ne2000.h rev.h openpci_inline.h cross/faststring.h
 	$(CC) $(CFLAGS) -c -o $@ cross/driver_cross.c
 
 cross/header.o: header.s rev.h

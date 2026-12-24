@@ -23,6 +23,7 @@
 #include "rev.h"
 #include "ne2000.h"
 #include "endian.h"
+#include "openpci_inline.h"
 
 #define OK           0
 
@@ -113,6 +114,7 @@ struct DevData
     struct Library          *dd_TimerBase;
     struct UnitData         *dd_Units[4];
     struct timerequest       dd_Treq;
+    struct Library          *dd_OpenPciBase;
 
 
     #ifdef PDEBUG
@@ -149,6 +151,9 @@ struct UnitData
     UBYTE                    ud_NextPage;
     BYTE                     ud_GoWriteBit;
     UBYTE                    pad;
+    struct Library          *ud_OpenPciBase;   /* NULL: the card is from prometheus.library */
+    struct pci_dev          *ud_PciDev;
+    BOOL                     ud_Obtained;      /* this unit has to release the card */
     #ifdef PDEBUG
     BPTR                     debug;
     BPTR                     tdebug;
@@ -197,6 +202,7 @@ void S2GetGlobalStats(struct UnitData *ud, struct IOSana2Req *req);
 void HardwareReset(struct UnitData *ud);
 void HardwareInit (struct UnitData *ud);
 volatile struct Ne2000 *FindHardware(struct DevData *dd, WORD unit);
+volatile struct Ne2000 *FindOpenPciHardware(struct DevData *dd, struct UnitData *ud, WORD unit);
 void GoOnline (struct UnitData *ud);
 void GoOffline(struct UnitData *ud);
 void GetHwAddress(struct UnitData *ud);
@@ -499,7 +505,10 @@ LONG OpenDeviceLibraries(struct DevData *dd)
     USE(SysBase)
 
     if (!(dd->dd_UtilityBase = OpenLibrary("utility.library", 39))) return FALSE;
-    if (!(dd->dd_PrometheusBase = OpenLibrary("prometheus.library", 2))) return FALSE;
+    if (!(dd->dd_OpenPciBase = OpenLibrary("openpci.library", 40)))
+      {
+        if (!(dd->dd_PrometheusBase = OpenLibrary("prometheus.library", 2))) return FALSE;
+      }
     if (!(dd->dd_DOSBase = OpenLibrary("dos.library", 38))) return FALSE;
     if (OpenDevice ("timer.device", UNIT_MICROHZ, (struct IORequest*)&dd->dd_Treq, 0) == 0)
       {
@@ -517,6 +526,7 @@ void CloseDeviceLibraries(struct DevData *dd)
     USE(SysBase)
 
     if (dd->dd_DOSBase) CloseLibrary(dd->dd_DOSBase);
+    if (dd->dd_OpenPciBase) CloseLibrary(dd->dd_OpenPciBase);
     if (dd->dd_PrometheusBase) CloseLibrary(dd->dd_PrometheusBase);
     if (dd->dd_UtilityBase) CloseLibrary(dd->dd_UtilityBase);
     if (dd->dd_TimerBase) CloseDevice ((struct IORequest*)&dd->dd_Treq);
@@ -684,7 +694,10 @@ struct UnitData *InitializeUnit(struct DevData *dd, LONG unit)
     DBG("InitializeUnit() called.");
     if (ud = AllocMem(sizeof(struct UnitData), MEMF_PUBLIC | MEMF_CLEAR))
       {
-        if (ud->ud_Hardware = FindHardware(dd, unit))
+        if (dd->dd_OpenPciBase) ud->ud_Hardware = FindOpenPciHardware(dd, ud, unit);
+        else ud->ud_Hardware = FindHardware(dd, unit);
+
+        if (ud->ud_Hardware)
           {
             #ifdef PDEBUG
             ud->debug = dd->debug;
@@ -736,8 +749,14 @@ void ExpungeUnit(struct DevData *dd, struct UnitData *ud)
        unit = ud->ud_Name[20] - '0';
        if (ud->ud_Flags & UF_ONLINE) GoOffline(ud);
        if (ud->ud_Task) KillTask(dd, ud);
+       if (ud->ud_Obtained)
+         {
+           USE_U(OpenPciBase)
+
+           pci_release_card(ud->ud_PciDev);
+         }
        FreeMem(ud, sizeof(struct UnitData));
-       dd->dd_Units[unit] = NULL;
+       if (unit >= 0) dd->dd_Units[unit] = NULL;   /* without a card the unit has no name yet */
        DBG1("%s expunged.", ud->ud_Name);
       }
     return;
@@ -1008,6 +1027,18 @@ LONG InstallInterrupt(struct UnitData *ud)
         intr->is_Node.ln_Name = ud->ud_Name;
         intr->is_Data = ud;
         intr->is_Code = (APTR)IntCode;
+        if (ud->ud_OpenPciBase)
+          {
+            USE_U(OpenPciBase)
+
+            if (!pci_add_intserver(intr, ud->ud_PciDev))
+              {
+                FreeMem(intr, sizeof(struct Interrupt));
+                ud->ud_Interrupt = NULL;
+                return FALSE;
+              }
+          }
+        else
         AddIntServer(INTB_PORTS, intr);
         ud->ud_Interrupt = intr;
         return TRUE;
@@ -1022,6 +1053,14 @@ void RemoveInterrupt(struct UnitData *ud)
   {
     USE_U(SysBase)
 
+    if (ud->ud_OpenPciBase)
+      {
+        USE_U(OpenPciBase)
+
+        if (!ud->ud_Interrupt) return;
+        pci_rem_intserver(ud->ud_Interrupt, ud->ud_PciDev);
+      }
+    else
     RemIntServer(INTB_PORTS, ud->ud_Interrupt);
     FreeMem(ud->ud_Interrupt, sizeof(struct Interrupt));
     return;
@@ -1057,6 +1096,37 @@ volatile struct Ne2000 *FindHardware(struct DevData *dd, WORD unit)
         return hwbase;
       }
     return NULL;
+  }
+
+///
+/// FindOpenPciHardware()
+
+/* The same through openpci.library. The unit keeps the card for its interrupt. */
+
+volatile struct Ne2000 *FindOpenPciHardware(struct DevData *dd, struct UnitData *ud, WORD unit)
+  {
+    USE(OpenPciBase)
+    WORD u = unit;
+    struct pci_dev *card = NULL;
+    struct Ne2000 *hwbase = NULL;
+    struct TagItem tags[2];
+
+    while (u-- >= 0)
+      {
+        card = pci_find_device(PCI_VENDOR_REALTEK, PCI_DEVICE_RTL8029, card);
+        if (!card) return NULL;
+      }
+
+    tags[0].ti_Tag = PRM_MemoryAddr0;
+    tags[0].ti_Data = (ULONG)&hwbase;
+    tags[1].ti_Tag = TAG_END;
+    GetBoardAttrsA(card, tags);
+    if (!hwbase) return NULL;
+
+    ud->ud_OpenPciBase = OpenPciBase;
+    ud->ud_PciDev = card;
+    ud->ud_Obtained = pci_obtain_card(card);
+    return hwbase;
   }
 
 ///
