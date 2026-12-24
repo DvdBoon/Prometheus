@@ -9,10 +9,7 @@ Components for the Prometheus PCI bridge with the FireStorm firmware.
 | `Permedia2Chip/` | `Picasso96/3DLabsPermedia2.chip`, the Picasso96 chip driver for Permedia2 cards | 7.18 |
 | `ne2000/` | `prm-rtl8029.device`, the SANA-II driver for RTL8029 (NE2000) network cards | see `ne2000/release_notes` |
 
-Built binaries are included next to the sources:
-`PromLib/prometheus.library`,
-`PrometheusCard/bin/vbcc-classic/Prometheus.card` and
-`ne2000/prm-rtl8029.device`.
+Sources only: the built files are not in this repository.
 
 ## prometheus.library 4.8
 
@@ -33,8 +30,8 @@ microseconds) can be set with `ENV:Prometheus/CardDelay`, in microseconds:
 decimal (`setenv Prometheus/CardDelay 200000`) or hexadecimal with a `0x`
 or `$` prefix (`0x30D40`). It is read once when the library loads and
 printed on serial as `[LibInit] CardDelay ...`; copy it to `ENVARC:` to
-keep it. The normal build always uses 100000. The makefile's flags are the ones the included 4.8
-binary was built with. The include folders default to the Amiga assigns
+keep it. The normal build always uses 100000. The makefile's flags are the ones 4.8
+was built with. The include folders default to the Amiga assigns
 `vincludeos3:` and `include_h:`; on a PC cross setup pass them, e.g.
 `make VINC=C:/amiga-dev/targets/m68k-amigaos/include NDK=C:/amiga-dev/targets/m68k-amigaos/ndk/include_h RM="rm -f"`.
 

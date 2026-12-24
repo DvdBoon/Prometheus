@@ -6,8 +6,8 @@
 #                 through exec RawPutChar (driver_2.c, "Debug stuff")
 #   make clean
 #
-# The flags are the ones that built the 4.8 binary in this folder: a build
-# with them gives the same file except for the "Build date:" string.
+# The flags are the ones that built 4.8: a build with them gives the same
+# file except for the "Build date:" string.
 #
 # VINC is the m68k target's include folder of vbcc and NDK the NDK's
 # include_h; the defaults are the Amiga assigns. On a PC cross setup, e.g.:
