@@ -16,7 +16,7 @@ Sources only: the built files are not in this repository.
 `driver_2.c` is the library; `driver_2_47_to_48.diff` shows the changes
 from 4.7.
 
-Build with GNU make and vbcc in `PromLib/`:
+Build with GNU make and `m68k-amigaos-gcc` in `PromLib/`:
 
     make          prometheus.library
     make debug    prometheus.library.debug (-DDEBUG)
@@ -30,10 +30,11 @@ microseconds) can be set with `ENV:Prometheus/CardDelay`, in microseconds:
 decimal (`setenv Prometheus/CardDelay 200000`) or hexadecimal with a `0x`
 or `$` prefix (`0x30D40`). It is read once when the library loads and
 printed on serial as `[LibInit] CardDelay ...`; copy it to `ENVARC:` to
-keep it. The normal build always uses 100000. The makefile's flags are the ones 4.8
-was built with. The include folders default to the Amiga assigns
-`vincludeos3:` and `include_h:`; on a PC cross setup pass them, e.g.
-`make VINC=C:/amiga-dev/targets/m68k-amigaos/include NDK=C:/amiga-dev/targets/m68k-amigaos/ndk/include_h RM="rm -f"`.
+keep it. The normal build always uses 100000.
+
+The compiler must be in the PATH, or pass its prefix:
+`make PREFIX=/home/dennis/amiga-gcc-install/bin/m68k-amigaos-`. The same
+goes for `PrometheusCard/`. Both were built with gcc 6.5.0b.
 
 ## Prometheus.card 8.0
 
@@ -47,4 +48,8 @@ Changes since 7.603:
   version 8 to use it. Caller headers (proto/inline, no clib) are in
   `PrometheusCard/include/`.
 
-Built with vbcc (`vc +aos68k -cpu=68020 -cpp-comments -c99 -nostdlib -O2`).
+Build with GNU make and `m68k-amigaos-gcc` in `PrometheusCard/`:
+
+    make          Prometheus.card
+    make debug    Prometheus.card.debug (-DDEBUG)
+    make clean

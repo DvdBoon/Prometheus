@@ -9,19 +9,6 @@
 
 #define ALIGNMENT 4096
 
-/* PrometheusBase private fields are only used to extract SysBase, */
-/* it is much faster than read it from $00000004.                  */
-
-struct PrometheusBase
-  {
-    struct Library    pb_Lib;
-    struct Library   *pb_SysBase;
-
-    /* private not used fields here */
-
-  };
-
-
 APTR AllocDMAMemory(__REGD0(ULONG size), __REGA6(struct CardBase *cb))
   {
     struct Library* SysBase = cb->cb_SysBase;

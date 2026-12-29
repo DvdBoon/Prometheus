@@ -14,7 +14,7 @@ extern struct Library *CardBase;
 
 #ifdef __GNUC__
 #include <inline/prometheus_card.h>
-#elif !defined(__VBCC__)
+#else
 #include <pragma/prometheus_card_lib.h>
 #endif
 

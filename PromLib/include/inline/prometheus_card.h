@@ -9,9 +9,7 @@
 #include <inline/macros.h>
 #endif
 
-#ifndef "BOARDINFO_H"
-#include "boardinfo.h"
-#endif
+struct BoardInfo;
 
 #ifndef PROMETHEUS_CARD_BASE_NAME
 #define PROMETHEUS_CARD_BASE_NAME CardBase

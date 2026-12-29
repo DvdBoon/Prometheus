@@ -40,18 +40,14 @@ struct CardBase *LibInit (__REGD0(struct CardBase* cb), __REGA0(APTR seglist), _
 #define VERSION  8
 #define REVISION 0
 
-int main(void)
-{
-    return -1;
-}
-
 #ifdef DEBUG
+#include <inline/macros.h>
 #define __DBG__ "debug "
-APTR __DRawPutChar(__reg("a6") void *, __reg("d0") UBYTE MyChar)="\tjsr\t-516(a6)";
+#define DRawPutChar(MyChar) \
+	LP1NR(0x204, RawPutChar, UBYTE, (MyChar), d0, \
+	, SysBase)
 
-#define DRawPutChar(MyChar) __DRawPutChar(SysBase, (MyChar))
-
-void DPutChProc(__reg("d0") UBYTE mychar, __reg("a3") APTR PutChData)
+void DPutChProc(UBYTE mychar __asm("d0"), APTR PutChData __asm("a3"))
 {
     struct ExecBase* SysBase = (struct ExecBase*)PutChData;
     DRawPutChar(mychar);
@@ -282,7 +278,7 @@ struct CardBase *LibOpen (__REGA6(struct CardBase *cb))
 /* CLOSE                                                                   */
 /*-------------------------------------------------------------------------*/
 
-long LibClose (__REGA6(struct CardBase *cb))
+LONG LibClose (__REGA6(struct CardBase *cb))
  {
   if (!(--cb->cb_Library.lib_OpenCnt))
    {
@@ -317,7 +313,7 @@ void *LibExpunge (__REGA6(struct CardBase *cb))
 /* RESERVED                                                                */
 /*-------------------------------------------------------------------------*/
 
-long LibReserved (void)
+LONG LibReserved (void)
  {
   return 0;
  }

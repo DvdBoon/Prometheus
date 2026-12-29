@@ -19,4 +19,4 @@
 #define NewList(l)                                                                \
     (((struct List *)l)->lh_TailPred = (struct Node *)(l),                        \
     ((struct List *)l)->lh_Tail = 0,                                              \
-    ((struct List *)l)->lh_Head = (struct Node *) &(((struct List *)l)->lh_Tail)) \
+    ((struct List *)l)->lh_Head = (struct Node *) &(((struct List *)l)->lh_Tail))

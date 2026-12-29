@@ -1,1 +1,5 @@
 *.o
+PromLib/prometheus.library
+PromLib/prometheus.library.debug
+PrometheusCard/Prometheus.card
+PrometheusCard/Prometheus.card.debug

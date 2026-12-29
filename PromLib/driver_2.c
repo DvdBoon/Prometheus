@@ -61,8 +61,6 @@ $VER: driver.c 2.5 (19.12.2002) by Grzegorz Kraszewski
 
 //#define TESTEXE
 //#define DEBUG
-void illegal(void)="\tillegal\n";
-
 #define __NOLIBBASE__
 
 #include <stdarg.h>
@@ -94,11 +92,7 @@ typedef struct
 } PCIBoard;
 
 
-#ifdef __VBCC__
-#include <inline/prometheuscard_protos.h> //private include
-#else
-#include <proto/prometheus_card.h>
-#endif
+#include <proto/prometheus_card.h> //private include
 
 #include "prometheus.h"
 #include "endian.h"
@@ -278,50 +272,50 @@ struct PrometheusBase* myBase;
 
 /*--- Functions prototypes -------------------------------------------------*/
 
-struct PrometheusBase *LibInit (__reg("d0") struct PrometheusBase *pb, __reg("a0") void *seglist, __reg("a6") struct Library *sysb);
-struct PrometheusBase *LibOpen (__reg("a6") struct PrometheusBase *pb);
-LONG LibClose (__reg("a6") struct PrometheusBase *pb);
-APTR LibExpunge (__reg("a6") struct PrometheusBase *pb);
-long LibReserved (void);
-PCIBoard* FindBoardTagList (__reg("a6") struct PrometheusBase *pb , __reg("a0") PCIBoard *node, __reg("a1") struct TagItem *taglist);
-ULONG GetBoardAttrsTagList (__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct TagItem *taglist);
-ULONG ReadConfigLong(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-UWORD ReadConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-UBYTE ReadConfigByte(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-void WriteConfigLong(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG data, __reg("d1") UBYTE offset);
-void WriteConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UWORD data, __reg("d1") UBYTE offset);
-void WriteConfigByte(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE data, __reg("d1") UBYTE offset);
-LONG SetBoardAttrsTagList(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct TagItem *taglist);
-BOOL AddIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr);
-void RemIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr);
-APTR AllocDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("d0") ULONG size);
-void FreeDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("a0") APTR buffer, __reg("d0") ULONG size);
-APTR GetPhysicalAddress(__reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr);
-APTR GetVirtualAddress(__reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr);
-APTR AllocPCIAddressSpace(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG size, __reg("d1") ULONG bar);
-void FreePCIAddressSpace(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG bar);
+struct PrometheusBase *LibInit (struct PrometheusBase *pb __asm("d0"), void *seglist __asm("a0"), struct Library *sysb __asm("a6"));
+struct PrometheusBase *LibOpen (struct PrometheusBase *pb __asm("a6"));
+LONG LibClose (struct PrometheusBase *pb __asm("a6"));
+APTR LibExpunge (struct PrometheusBase *pb __asm("a6"));
+LONG LibReserved (void);
+PCIBoard* FindBoardTagList (struct PrometheusBase *pb __asm("a6"), PCIBoard *node __asm("a0"), struct TagItem *taglist __asm("a1"));
+ULONG GetBoardAttrsTagList (struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"));
+ULONG ReadConfigLong(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+UWORD ReadConfigWord(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+UBYTE ReadConfigByte(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+void WriteConfigLong(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG data __asm("d0"), UBYTE offset __asm("d1"));
+void WriteConfigWord(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UWORD data __asm("d0"), UBYTE offset __asm("d1"));
+void WriteConfigByte(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE data __asm("d0"), UBYTE offset __asm("d1"));
+LONG SetBoardAttrsTagList(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"));
+BOOL AddIntServer_(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"));
+void RemIntServer_(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"));
+APTR AllocDMABuffer(struct PrometheusBase *pb __asm("a6"), ULONG size __asm("d0"));
+void FreeDMABuffer(struct PrometheusBase *pb __asm("a6"), APTR buffer __asm("a0"), ULONG size __asm("d0"));
+APTR GetPhysicalAddress(struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"));
+APTR GetVirtualAddress(struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"));
+APTR AllocPCIAddressSpace(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG size __asm("d0"), ULONG bar __asm("d1"));
+void FreePCIAddressSpace(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG bar __asm("d0"));
 
 #ifdef PRMTRACE
 /* the trace build calls the public functions through the logging
  * wrappers of prmtrace.c */
 #define TR(f) T_##f
-PCIBoard* T_FindBoardTagList(__reg("a6") struct PrometheusBase *pb , __reg("a0") PCIBoard *node, __reg("a1") struct TagItem *taglist);
-ULONG T_GetBoardAttrsTagList(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct TagItem *taglist);
-ULONG T_ReadConfigLong(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-UWORD T_ReadConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-UBYTE T_ReadConfigByte(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset);
-void T_WriteConfigLong(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG data, __reg("d1") UBYTE offset);
-void T_WriteConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UWORD data, __reg("d1") UBYTE offset);
-void T_WriteConfigByte(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE data, __reg("d1") UBYTE offset);
-LONG T_SetBoardAttrsTagList(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct TagItem *taglist);
-BOOL T_AddIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr);
-void T_RemIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr);
-APTR T_AllocDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("d0") ULONG size);
-void T_FreeDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("a0") APTR buffer, __reg("d0") ULONG size);
-APTR T_GetPhysicalAddress(__reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr);
-APTR T_GetVirtualAddress(__reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr);
-APTR T_AllocPCIAddressSpace(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG size, __reg("d1") ULONG bar);
-void T_FreePCIAddressSpace(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG bar);
+PCIBoard* T_FindBoardTagList(struct PrometheusBase *pb __asm("a6"), PCIBoard *node __asm("a0"), struct TagItem *taglist __asm("a1"));
+ULONG T_GetBoardAttrsTagList(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"));
+ULONG T_ReadConfigLong(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+UWORD T_ReadConfigWord(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+UBYTE T_ReadConfigByte(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"));
+void T_WriteConfigLong(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG data __asm("d0"), UBYTE offset __asm("d1"));
+void T_WriteConfigWord(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UWORD data __asm("d0"), UBYTE offset __asm("d1"));
+void T_WriteConfigByte(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE data __asm("d0"), UBYTE offset __asm("d1"));
+LONG T_SetBoardAttrsTagList(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"));
+BOOL T_AddIntServer_(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"));
+void T_RemIntServer_(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"));
+APTR T_AllocDMABuffer(struct PrometheusBase *pb __asm("a6"), ULONG size __asm("d0"));
+void T_FreeDMABuffer(struct PrometheusBase *pb __asm("a6"), APTR buffer __asm("a0"), ULONG size __asm("d0"));
+APTR T_GetPhysicalAddress(struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"));
+APTR T_GetVirtualAddress(struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"));
+APTR T_AllocPCIAddressSpace(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG size __asm("d0"), ULONG bar __asm("d1"));
+void T_FreePCIAddressSpace(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG bar __asm("d0"));
 #else
 #define TR(f) f
 #endif
@@ -405,15 +399,6 @@ const struct Resident ROMTag =     /* do not change */
 	&InitTab
 };
 
-/*--------------------------------------------------------------------------*/
-/*   Fake entry.                                                            */
-/*--------------------------------------------------------------------------*/
-
-int main (void)
-{
-    return -1;
-}
-
 #endif
 
 /*--------------------------------------------------------------------------*/
@@ -483,11 +468,11 @@ void ReadCardDelay(struct Library *SysBase)
     D(kprintf("[LibInit] CardDelay %ld (0x%lx)\n", CardDelay, CardDelay));
 }
 
-APTR __DRawPutChar(__reg("a6") void *, __reg("d0") UBYTE MyChar)="\tjsr\t-516(a6)";
+#define DRawPutChar(MyChar) \
+	LP1NR(0x204, RawPutChar, UBYTE, (MyChar), d0, \
+	, SysBase)
 
-#define DRawPutChar(MyChar) __DRawPutChar(SysBase, (MyChar))
-
-void DPutChProc(__reg("d0") UBYTE mychar, __reg("a3") APTR PutChData)
+void DPutChProc(UBYTE mychar __asm("d0"), APTR PutChData __asm("a3"))
 {
     struct ExecBase* SysBase = (struct ExecBase*)PutChData;
     DRawPutChar(mychar);
@@ -513,7 +498,7 @@ void kprintf(const char *,...);
 #endif
 #endif
 
-__saveds APTR FakeFindConfigDev(__reg("a0") const struct ConfigDev * oldCD, __reg("d0") LONG man, __reg("d1") LONG prod, __reg("a6") struct Library* ExpansionBase);
+APTR FakeFindConfigDev(const struct ConfigDev * oldCD __asm("a0"), LONG man __asm("d0"), LONG prod __asm("d1"), struct Library* ExpansionBase __asm("a6"));
 
 /*****************************************************************************
 
@@ -1515,7 +1500,7 @@ int main(void)
 /* INIT                                                                    */
 /*-------------------------------------------------------------------------*/
 
-struct PrometheusBase *LibInit(__reg("d0") struct PrometheusBase *pb, __reg("a0") APTR seglist, __reg("a6") struct Library *sysb)
+struct PrometheusBase *LibInit(struct PrometheusBase *pb __asm("d0"), APTR seglist __asm("a0"), struct Library *sysb __asm("a6"))
 {
   struct Library *FakePCIBase = NULL;
   struct PrometheusBase *rval = NULL;
@@ -1601,7 +1586,7 @@ struct PrometheusBase *LibInit(__reg("d0") struct PrometheusBase *pb, __reg("a0"
 /* OPEN                                                                    */
 /*-------------------------------------------------------------------------*/
 
-struct PrometheusBase *LibOpen ( __reg("a6") struct PrometheusBase *pb)
+struct PrometheusBase *LibOpen ( struct PrometheusBase *pb __asm("a6"))
 {
   struct PrometheusBase *ret = pb;
   
@@ -1614,7 +1599,7 @@ struct PrometheusBase *LibOpen ( __reg("a6") struct PrometheusBase *pb)
 /* CLOSE                                                                   */
 /*-------------------------------------------------------------------------*/
 
-long LibClose ( __reg("a6") struct PrometheusBase *pb)
+LONG LibClose ( struct PrometheusBase *pb __asm("a6"))
 {
   if (!(--pb->pb_Lib.lib_OpenCnt))
    {
@@ -1627,7 +1612,7 @@ long LibClose ( __reg("a6") struct PrometheusBase *pb)
 /* EXPUNGE                                                                 */
 /*-------------------------------------------------------------------------*/
 
-void *LibExpunge ( __reg("a6") struct PrometheusBase *pb)
+void *LibExpunge ( struct PrometheusBase *pb __asm("a6"))
 {
   APTR seglist;
   struct Library *SysBase = pb->pb_SysBase;
@@ -1650,7 +1635,7 @@ void *LibExpunge ( __reg("a6") struct PrometheusBase *pb)
 /* RESERVED                                                                */
 /*-------------------------------------------------------------------------*/
 
-long LibReserved (void)
+LONG LibReserved (void)
 {
   return 0;
 }
@@ -1717,7 +1702,7 @@ long LibReserved (void)
 *
 */
 
-PCIBoard *FindBoardTagList ( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *node, __reg("a1") struct TagItem *taglist)
+PCIBoard *FindBoardTagList ( struct PrometheusBase *pb __asm("a6"), PCIBoard *node __asm("a0"), struct TagItem *taglist __asm("a1"))
 {
    struct TagItem *tag, *tagbase, *tagptr;
    struct Library *UtilityBase = pb->pb_UtilityBase;
@@ -1844,7 +1829,7 @@ PCIBoard *FindBoardTagList ( __reg("a6") struct PrometheusBase *pb, __reg("a0") 
 *
 */
 
-ULONG GetBoardAttrsTagList ( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct TagItem *taglist)
+ULONG GetBoardAttrsTagList ( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"))
  {
   struct TagItem *tagptr, *tag, *tagbase;
   struct Library *UtilityBase = pb->pb_UtilityBase;
@@ -1906,7 +1891,7 @@ ULONG GetBoardAttrsTagList ( __reg("a6") struct PrometheusBase *pb, __reg("a0") 
 *
 */
 
-ULONG ReadConfigLong( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset)
+ULONG ReadConfigLong( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"))
 {
     ULONG cfgl = (ULONG)board->pn_ConfigBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -1960,7 +1945,7 @@ ULONG ReadConfigLong( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoar
 *
 */
 
-UWORD ReadConfigWord( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset)
+UWORD ReadConfigWord( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"))
 {
 
     ULONG cfgw = (ULONG)board->pn_ConfigBase;
@@ -2016,7 +2001,7 @@ UWORD ReadConfigWord( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoar
 *
 */
 
-UBYTE ReadConfigByte( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE offset)
+UBYTE ReadConfigByte( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE offset __asm("d0"))
 {
     volatile UBYTE *cfgb = (UBYTE*)board->pn_ConfigBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -2071,7 +2056,7 @@ UBYTE ReadConfigByte( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoar
 *
 */
 
-void WriteConfigLong( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG data, __reg("d1") UBYTE offset)
+void WriteConfigLong( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG data __asm("d0"), UBYTE offset __asm("d1"))
 {
     ULONG cfgl = (ULONG)board->pn_ConfigBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -2133,7 +2118,7 @@ void WriteConfigLong( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoar
 *
 */
 
-void WriteConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UWORD data, __reg("d1") UBYTE offset)
+void WriteConfigWord(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UWORD data __asm("d0"), UBYTE offset __asm("d1"))
 {
     ULONG cfgw = (ULONG)board->pn_ConfigBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -2194,7 +2179,7 @@ void WriteConfigWord(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard
 *
 */
 
-void WriteConfigByte( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") UBYTE data, __reg("d1") UBYTE offset)
+void WriteConfigByte( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), UBYTE data __asm("d0"), UBYTE offset __asm("d1"))
 {
     volatile UBYTE *cfgb = (UBYTE*)board->pn_ConfigBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -2290,7 +2275,7 @@ void WriteConfigByte( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoar
 
 const LONG SettableTags[] = {PRM_BoardOwner, TAG_END};
 
-LONG SetBoardAttrsTagList ( __reg("a6") struct PrometheusBase *pb, PCIBoard __reg("a0") *board, __reg("a1") struct TagItem *taglist)
+LONG SetBoardAttrsTagList ( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct TagItem *taglist __asm("a1"))
   {
     LONG attr_count = 0;
     struct TagItem *item, *dbasetag, *tagptr = taglist;
@@ -2394,7 +2379,7 @@ LONG SetBoardAttrsTagList ( __reg("a6") struct PrometheusBase *pb, PCIBoard __re
 *
 */
 
-BOOL AddIntServer_( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr)
+BOOL AddIntServer_( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"))
   {
     struct Library *UtilityBase = pb->pb_UtilityBase;
     struct Library *SysBase = pb->pb_SysBase;
@@ -2445,7 +2430,7 @@ BOOL AddIntServer_( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard 
 *
 */
 
-void RemIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("a1") struct Interrupt *intr)
+void RemIntServer_(struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), struct Interrupt *intr __asm("a1"))
   {
     struct Library *SysBase = pb->pb_SysBase;
 
@@ -2496,7 +2481,7 @@ void RemIntServer_(__reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *
 *
 */
 
-APTR AllocDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("d0") ULONG size)
+APTR AllocDMABuffer(struct PrometheusBase *pb __asm("a6"), ULONG size __asm("d0"))
   {
     struct Library *SysBase = pb->pb_SysBase;
     struct Library *CardBase;
@@ -2552,7 +2537,7 @@ APTR AllocDMABuffer(__reg("a6") struct PrometheusBase *pb, __reg("d0") ULONG siz
 *
 */
 
-void FreeDMABuffer( __reg("a6") struct PrometheusBase *pb, __reg("a0") APTR buffer, __reg("d0") ULONG size)
+void FreeDMABuffer( struct PrometheusBase *pb __asm("a6"), APTR buffer __asm("a0"), ULONG size __asm("d0"))
   {
     struct Library *SysBase = pb->pb_SysBase;
     struct Library *CardBase;
@@ -2609,7 +2594,7 @@ void FreeDMABuffer( __reg("a6") struct PrometheusBase *pb, __reg("a0") APTR buff
 *
 */
 
-APTR GetPhysicalAddress( __reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr)
+APTR GetPhysicalAddress( struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"))
 {
     D(kprintf("Prm_GetPhysicalAddress 0x%08lx\n", addr));
 	
@@ -2661,7 +2646,7 @@ APTR GetPhysicalAddress( __reg("a6") struct PrometheusBase *pb, __reg("d0") APTR
 *
 */
 
-APTR GetVirtualAddress( __reg("a6") struct PrometheusBase *pb, __reg("d0") APTR addr)
+APTR GetVirtualAddress( struct PrometheusBase *pb __asm("a6"), APTR addr __asm("d0"))
 {
     D(kprintf("Prm_GetVirtualAddress 0x%08lx\n", addr));
 
@@ -2825,7 +2810,7 @@ static void WidenBridgePath(struct PrometheusBase *pb, struct PCIBus *pbus, ULON
     }
 }
 
-APTR AllocPCIAddressSpace( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG size, __reg("d1") ULONG bar)
+APTR AllocPCIAddressSpace( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG size __asm("d0"), ULONG bar __asm("d1"))
 {
     ULONG memsizeTag, memaddrTag, memLower;
     struct Library *UtilityBase;
@@ -2979,7 +2964,7 @@ APTR AllocPCIAddressSpace( __reg("a6") struct PrometheusBase *pb, __reg("a0") PC
 *
 */
 
-void FreePCIAddressSpace( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCIBoard *board, __reg("d0") ULONG bar)
+void FreePCIAddressSpace( struct PrometheusBase *pb __asm("a6"), PCIBoard *board __asm("a0"), ULONG bar __asm("d0"))
 {
     ULONG memsizeTag, memaddrTag;
     struct Library *UtilityBase;
@@ -3039,10 +3024,10 @@ void FreePCIAddressSpace( __reg("a6") struct PrometheusBase *pb, __reg("a0") PCI
 
 //--------------------------------------------------------------------------------
 
-__saveds APTR FakeFindConfigDev( __reg("a0") const struct ConfigDev * oldCD, __reg("d0") LONG man, __reg("d1") LONG prod, __reg("a6") struct Library* ExpansionBase)
+APTR FakeFindConfigDev( const struct ConfigDev * oldCD __asm("a0"), LONG man __asm("d0"), LONG prod __asm("d1"), struct Library* ExpansionBase __asm("a6"))
 
 {
-    APTR (*FCD_ptr)(__reg("a0") const struct ConfigDev*, __reg("d0") LONG man, __reg("d1") LONG prod, __reg("a6") struct Library* ExpansionBase) = OldFindFunc;
+    APTR (*FCD_ptr)(const struct ConfigDev* oldCD __asm("a0"), LONG man __asm("d0"), LONG prod __asm("d1"), struct Library* ExpansionBase __asm("a6")) = OldFindFunc;
     APTR cd;
 
     if ((man == 0x89e) && (prod == 63))
@@ -3063,7 +3048,7 @@ __saveds APTR FakeFindConfigDev( __reg("a0") const struct ConfigDev * oldCD, __r
 //--------------------------------------------------------------------------------
 
 
-__entry struct Library* PciOpen(__reg("a6") struct Library* PciBase)
+struct Library* PciOpen(struct Library* PciBase __asm("a6"))
 {
     D(kprintf("[pci.library] PciOpen\n"));
     if (PciBase)
@@ -3077,7 +3062,7 @@ __entry struct Library* PciOpen(__reg("a6") struct Library* PciBase)
 
 //--------------------------------------------------------------------------------
 
-__entry BPTR PciClose(__reg("a6") struct Library* PciBase)
+BPTR PciClose(struct Library* PciBase __asm("a6"))
 {
     D(kprintf("[pci.library] PciClose\n"));
     BPTR mySeglist = 0;
@@ -3097,7 +3082,7 @@ __entry BPTR PciClose(__reg("a6") struct Library* PciBase)
 
 //--------------------------------------------------------------------------------
 
-__entry ULONG PciReserved(void)
+ULONG PciReserved(void)
 {
     D(kprintf("[pci.library] PciReserved\n"));
     return 0;
@@ -3219,7 +3204,7 @@ static struct PciDevice *BoardDevice(PCIBoard *board)
 
 /* FindPciDevice: the index-th board (0 = first) with this vendor and device */
 
-__entry ULONG PciFindCard(__reg("d0") UWORD card, __reg("d1") UWORD deviceID, __reg("d2") UWORD index)
+ULONG PciFindCard(UWORD card __asm("d0"), UWORD deviceID __asm("d1"), UWORD index __asm("d2"))
 {
     D(kprintf("[pci.library] PciFindCard\n"));
     PCIBoard *prmboard = NULL;
@@ -3246,7 +3231,7 @@ __entry ULONG PciFindCard(__reg("d0") UWORD card, __reg("d1") UWORD deviceID, __
 
 /* FindPciClassCode: the index-th board with this 24-bit class code */
 
-__entry ULONG PciFindCardbyClass(__reg("d0") ULONG classcode, __reg("d1") UBYTE index)
+ULONG PciFindCardbyClass(ULONG classcode __asm("d0"), UBYTE index __asm("d1"))
 {
     D(kprintf("[pci.library] PciFindCardbyClass\n"));
     PCIBoard *board = NULL;
@@ -3268,7 +3253,7 @@ __entry ULONG PciFindCardbyClass(__reg("d0") ULONG classcode, __reg("d1") UBYTE 
 
 /* FindPciDevFunc */
 
-__entry ULONG PciFindCardbyNumber(__reg("d0") UWORD devfunc)
+ULONG PciFindCardbyNumber(UWORD devfunc __asm("d0"))
 {
     D(kprintf("[pci.library] PciFindCardbyNumber\n"));
     PCIBoard *board;
@@ -3279,7 +3264,7 @@ __entry ULONG PciFindCardbyNumber(__reg("d0") UWORD devfunc)
 
 //--------------------------------------------------------------------------------
 
-__entry void PciEnableInterrupt(void) //pcidevice a0
+void PciEnableInterrupt(void) //pcidevice a0
 {
     D(kprintf("[pci.library] PciEnableInterrupt\n"));
     //illegal();
@@ -3288,7 +3273,7 @@ __entry void PciEnableInterrupt(void) //pcidevice a0
 
 //--------------------------------------------------------------------------------
 
-__entry void PciDisableInterrupt(void) //pcidevice a0
+void PciDisableInterrupt(void) //pcidevice a0
 {
     D(kprintf("[pci.library] PciDisableInterrupt\n"));
     //illegal();
@@ -3297,7 +3282,7 @@ __entry void PciDisableInterrupt(void) //pcidevice a0
 
 //--------------------------------------------------------------------------------
 
-__entry BOOL PciCheckInterrupt(void) //pcidevice a0
+BOOL PciCheckInterrupt(void) //pcidevice a0
 {
     D(kprintf("[pci.library] PciCheckInterrupt\n"));
     //illegal();
@@ -3306,7 +3291,7 @@ __entry BOOL PciCheckInterrupt(void) //pcidevice a0
 
 //--------------------------------------------------------------------------------
 
-__entry ULONG PciGetZorroWindow(void)
+ULONG PciGetZorroWindow(void)
 {
     D(kprintf("[pci.library] PciGetZorroWindow\n"));
     //illegal();
@@ -3315,7 +3300,7 @@ __entry ULONG PciGetZorroWindow(void)
 
 //--------------------------------------------------------------------------------
 
-__entry void PciSetZorroWindow(void) //offset d0
+void PciSetZorroWindow(void) //offset d0
 {
     D(kprintf("[pci.library] PciSetZorroWindow\n"));
     //illegal();
@@ -3324,7 +3309,7 @@ __entry void PciSetZorroWindow(void) //offset d0
 
 //--------------------------------------------------------------------------------
 
-__entry BOOL PciAddIntServer(__reg("a0") struct PciDevice* pcidev, __reg("a1") struct Interrupt* intr)
+BOOL PciAddIntServer(struct PciDevice* pcidev __asm("a0"), struct Interrupt* intr __asm("a1"))
 {
     D(kprintf("[pci.library] PciAddIntServer\n"));
     //illegal();
@@ -3334,7 +3319,7 @@ __entry BOOL PciAddIntServer(__reg("a0") struct PciDevice* pcidev, __reg("a1") s
 //--------------------------------------------------------------------------------
 
 
-__entry void PciRemoveIntServer(__reg("a1") struct Interrupt* intr)
+void PciRemoveIntServer(struct Interrupt* intr __asm("a1"))
 {
     D(kprintf("[pci.library] PciRemoveIntServer\n"));
     //illegal();
@@ -3347,7 +3332,7 @@ __entry void PciRemoveIntServer(__reg("a1") struct Interrupt* intr)
 /* Config space by DevFunc. Values in host order, as Prm_ReadConfigXxx. A  */
 /* DevFunc without a board reads as all ones, like an empty PCI slot.      */
 
-__entry UBYTE PciConfigReadByte(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset)
+UBYTE PciConfigReadByte(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"))
 {
     D(kprintf("[pci.library] PciConfigReadByte\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3358,7 +3343,7 @@ __entry UBYTE PciConfigReadByte(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 
 //--------------------------------------------------------------------------------
 
-__entry UWORD PciConfigReadWord(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset)
+UWORD PciConfigReadWord(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"))
 {
     D(kprintf("[pci.library] PciConfigReadWord\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3369,7 +3354,7 @@ __entry UWORD PciConfigReadWord(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 
 //--------------------------------------------------------------------------------
 
-__entry ULONG PciConfigReadLong(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset)
+ULONG PciConfigReadLong(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"))
 {
     D(kprintf("[pci.library] PciConfigReadLong\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3380,7 +3365,7 @@ __entry ULONG PciConfigReadLong(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 
 //--------------------------------------------------------------------------------
 
-__entry void PciConfigWriteByte(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset, __reg("d2") UBYTE data)
+void PciConfigWriteByte(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"), UBYTE data __asm("d2"))
 {
     D(kprintf("[pci.library] PciConfigWriteByte\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3390,7 +3375,7 @@ __entry void PciConfigWriteByte(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 
 //--------------------------------------------------------------------------------
 
-__entry void PciConfigWriteWord(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset, __reg("d2") UWORD data)
+void PciConfigWriteWord(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"), UWORD data __asm("d2"))
 {
     D(kprintf("[pci.library] PciConfigWriteWord\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3403,7 +3388,7 @@ __entry void PciConfigWriteWord(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 /* The SDK inline declares the data of WriteConfigurationLong as UBYTE; */
 /* the whole of d2 is taken here.                                        */
 
-__entry void PciConfigWriteLong(__reg("d0") UWORD devfunc, __reg("d1") UBYTE offset, __reg("d2") ULONG data)
+void PciConfigWriteLong(UWORD devfunc __asm("d0"), UBYTE offset __asm("d1"), ULONG data __asm("d2"))
 {
     D(kprintf("[pci.library] PciConfigWriteLong\n"));
     PCIBoard *board = DevFuncBoard(devfunc);
@@ -3413,7 +3398,7 @@ __entry void PciConfigWriteLong(__reg("d0") UWORD devfunc, __reg("d1") UBYTE off
 
 //--------------------------------------------------------------------------------
 
-__entry BOOL PciEnablePPCInterrupt(void) //not described
+BOOL PciEnablePPCInterrupt(void) //not described
 {
     D(kprintf("[pci.library] PciEnablePPCInterrupt\n"));
     //illegal();
@@ -3422,7 +3407,7 @@ __entry BOOL PciEnablePPCInterrupt(void) //not described
 
 //--------------------------------------------------------------------------------
 
-__entry BOOL PciDisablePPCInterrupt(void) //not described
+BOOL PciDisablePPCInterrupt(void) //not described
 {
     D(kprintf("[pci.library] PciDisablePPCInterrupt\n"));
     //illegal();
@@ -3431,7 +3416,7 @@ __entry BOOL PciDisablePPCInterrupt(void) //not described
 
 //--------------------------------------------------------------------------------
 
-__entry void PciShutDown(void)
+void PciShutDown(void)
 {
     D(kprintf("[pci.library] PciShutDown\n"));
     //illegal();
@@ -3440,7 +3425,7 @@ __entry void PciShutDown(void)
 
 //--------------------------------------------------------------------------------
 
-__entry ULONG PciInstallVGARAM(void) //not described
+ULONG PciInstallVGARAM(void) //not described
 {
     D(kprintf("[pci.library] PciInstallVGARAM\n"));
     //illegal();
@@ -3454,7 +3439,7 @@ __entry ULONG PciInstallVGARAM(void) //not described
 /* with -(swap32(size)) for Prm_AllocPCIAddressSpace). Returns the Amiga   */
 /* address of the range, as Prm_AllocPCIAddressSpace, or 0.                */
 
-__entry ULONG PciAllocBAR(__reg("d0") ULONG size, __reg("d1") ULONG bar, __reg("a0") struct PciDevice *pcidev)
+ULONG PciAllocBAR(ULONG size __asm("d0"), ULONG bar __asm("d1"), struct PciDevice *pcidev __asm("a0"))
 {
     D(kprintf("[pci.library] PciAllocBAR\n"));
     PCIBoard *board = DeviceBoard(pcidev);
@@ -3468,7 +3453,7 @@ __entry ULONG PciAllocBAR(__reg("d0") ULONG size, __reg("d1") ULONG bar, __reg("
 
 //--------------------------------------------------------------------------------
 
-__entry void PciFreeBAR(__reg("d0") ULONG bar, __reg("a0") struct PciDevice *pcidev)
+void PciFreeBAR(ULONG bar __asm("d0"), struct PciDevice *pcidev __asm("a0"))
 {
     D(kprintf("[pci.library] PciFreeBAR\n"));
     PCIBoard *board = DeviceBoard(pcidev);

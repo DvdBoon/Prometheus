@@ -1,34 +1,19 @@
-/* little <-> big endian conversion macros for GCC */
+/* little <-> big endian conversion for GCC */
+
+/* Both take and return ULONG, so a swapped word is never sign extended. */
 
 /* swap word */
 
-
-#ifdef __VBCC__
-
-
-ULONG swapl(__reg("d0")ULONG) = "\trol.w\t#8,d0\n\tswap\td0\n\trol.w\t#8,d0\n";
-ULONG swapw(__reg("d0")ULONG) = "\trol.w\t#8,d0\n";
-
-#else
-
-
-#define swapw(arg)\
- ({short __arg = (arg);\
-  asm ("ROL.W #8,%0"\
-    :"=d" (__arg)\
-    :"0" (__arg)\
-    :"cc");\
-    __arg;})
+static __inline__ ULONG swapw(ULONG arg)
+{
+    __asm__ ("rol.w #8,%0" : "=d" (arg) : "0" (arg) : "cc");
+    return arg;
+}
 
 /* swap long */
 
-#define swapl(arg)\
- ({long __arg = (arg);\
-  asm ("ROL.W #8,%0;\
-        SWAP %0;\
-        ROL.W #8,%0"\
-    :"=d" (__arg)\
-    :"0" (__arg)\
-    :"cc");\
-    __arg;})
-#endif
+static __inline__ ULONG swapl(ULONG arg)
+{
+    __asm__ ("rol.w #8,%0\n\tswap %0\n\trol.w #8,%0" : "=d" (arg) : "0" (arg) : "cc");
+    return arg;
+}

@@ -1,4 +1,4 @@
-# makefile for prometheus.library (GNU make, vbcc)
+# makefile for prometheus.library (GNU make, m68k-amigaos-gcc)
 #
 #   make          prometheus.library
 #   make debug    prometheus.library.debug: the same plus -DDEBUG; the
@@ -6,33 +6,42 @@
 #                 through exec RawPutChar (driver_2.c, "Debug stuff")
 #   make clean
 #
-# The flags are the ones that built 4.8: a build with them gives the same
-# file except for the "Build date:" string.
-#
-# VINC is the m68k target's include folder of vbcc and NDK the NDK's
-# include_h; the defaults are the Amiga assigns. On a PC cross setup, e.g.:
-#   make VINC=C:/amiga-dev/targets/m68k-amigaos/include \
-#        NDK=C:/amiga-dev/targets/m68k-amigaos/ndk/include_h RM="rm -f"
+# Needs m68k-amigaos-gcc in PATH, or pass its folder:
+#   make PREFIX=/home/dennis/amiga-gcc-install/bin/m68k-amigaos-
 
-CC     = vc
-VINC   = vincludeos3:
-NDK    = include_h:
-RM     = delete quiet
+PREFIX  = m68k-amigaos-
+CC      = $(PREFIX)gcc
+RM      = rm -f
 
-CFLAGS = +aos68k -cpu=68020 -cpp-comments -O2 -nostdlib \
-         -I. -Iinclude -I$(VINC) -I$(NDK)
+CFLAGS  = -m68020 -O2 -fomit-frame-pointer -fno-builtin -fno-strict-aliasing \
+          -Wall -Wno-pointer-sign -Wno-parentheses -Wno-unused -I. -Iinclude
+LDFLAGS = -nostartfiles -nostdlib -s
+LIBS    = -lgcc
+
+HDRS    = endian.h lists.h prometheus.h include/libraries/mediatorpci.h \
+          include/proto/prometheus_card.h include/inline/prometheus_card.h
 
 all: prometheus.library
 
-prometheus.library: driver_2.c
-	$(CC) $(CFLAGS) -o $@ driver_2.c
-
 debug: prometheus.library.debug
 
-prometheus.library.debug: driver_2.c
-	$(CC) $(CFLAGS) -DDEBUG -o $@ driver_2.c
+# entry.o must stay first
+prometheus.library: entry.o driver_2.o
+	$(CC) $(LDFLAGS) -o $@ entry.o driver_2.o $(LIBS)
+
+prometheus.library.debug: entry.o driver_2_debug.o
+	$(CC) $(LDFLAGS) -o $@ entry.o driver_2_debug.o $(LIBS)
+
+entry.o: entry.s
+	$(CC) -m68020 -c $< -o $@
+
+driver_2.o: driver_2.c $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+driver_2_debug.o: driver_2.c $(HDRS)
+	$(CC) $(CFLAGS) -DDEBUG -c $< -o $@
 
 clean:
-	-$(RM) prometheus.library prometheus.library.debug
+	$(RM) entry.o driver_2.o driver_2_debug.o prometheus.library prometheus.library.debug
 
 .PHONY: all debug clean

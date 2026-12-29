@@ -12,10 +12,6 @@
 extern struct Library *ChipBase;
 #endif
 
-#ifdef __GNUC__
 #include <inline/chip.h>
-#elif defined(__VBCC__)
-#include <inline/chip_protos.h>
-#endif
 
 #endif	/*  _PROTO_CHIP_H  */

@@ -14,10 +14,6 @@ extern struct Library *PrometheusBase;
 
 #ifdef __GNUC__
 #include <inline/prometheus.h>
-#elif defined(__VBCC__)
-#if defined(__MORPHOS__) || !defined(__PPC__)
-#include <inline/prometheus_protos.h>
-#endif
 #else
 #include <pragma/prometheus_lib.h>
 #endif
