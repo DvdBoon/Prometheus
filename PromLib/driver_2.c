@@ -1,4 +1,7 @@
 /* 
+$VER: driver.c 4.9 (18.11.2026) by Dennis Boon
+- The pci.library emulation and its FindConfigDev patch are off by default.
+  Set ENV:Prometheus/PCIEmulation to 1 before this library loads to get them.
 $VER: driver.c 4.8 (04.11.2026) by Dennis Boon
 - Prm_AllocPCIAddressSpace: for a card behind bridges, the memory window
   of every bridge on the way is widened to include the new range (4.7
@@ -240,7 +243,7 @@ struct PciConfig
 #define MAX_BUSNR      7      /* FireStorm config1: CPLD masks A[28:20], so only buses 1-7 work */
 
 #define VERSION  4
-#define REVISION 8
+#define REVISION 9
 
 #define CARD_NAME "Picasso96/Prometheus.card"
 
@@ -250,7 +253,7 @@ struct PciConfig
 #define __DBG__
 #endif
 
-char libid[]   = "\0$VER: prometheus.library 4.8 " __DBG__ "(04.11.2026)\r\n";
+char libid[]   = "\0$VER: prometheus.library 4.9 " __DBG__ "(18.11.2026)\r\n";
 char build[]   = "build date: " __DATE__ ", " __TIME__ "\n";
 char libname[] = "prometheus.library\0";
 
@@ -1497,6 +1500,41 @@ int main(void)
 
 #else
 /*-------------------------------------------------------------------------*/
+/* The pci.library emulation is off unless ENV:Prometheus/PCIEmulation is   */
+/* set to something other than 0. Read once, in LibInit: from a process     */
+/* only (ramlib, or a program opening the library). If ENV: is not assigned */
+/* yet the answer is "off", without a requester for the missing volume.     */
+/*-------------------------------------------------------------------------*/
+
+#include <dos/dosextens.h>
+#include <dos/var.h>
+#include <proto/dos.h>
+
+static BOOL PCIEmulationWanted(struct Library *SysBase)
+{
+  struct Library *DOSBase;
+  struct Process *me = (struct Process *)FindTask(NULL);
+  APTR oldwin;
+  UBYTE buf[16], *p;
+  BOOL on = FALSE;
+
+  if (!me || me->pr_Task.tc_Node.ln_Type != NT_PROCESS) return FALSE;
+  if (!(DOSBase = OpenLibrary("dos.library", 36))) return FALSE;
+
+  oldwin = me->pr_WindowPtr;
+  me->pr_WindowPtr = (APTR)-1;
+  if (GetVar("Prometheus/PCIEmulation", buf, sizeof(buf), GVF_GLOBAL_ONLY) > 0)
+  {
+    for (p = buf; *p; p++)
+      if (*p != '0' && *p != ' ' && *p != '\t' && *p != '\n') on = TRUE;
+  }
+  me->pr_WindowPtr = oldwin;
+
+  CloseLibrary(DOSBase);
+  return on;
+}
+
+/*-------------------------------------------------------------------------*/
 /* INIT                                                                    */
 /*-------------------------------------------------------------------------*/
 
@@ -1554,7 +1592,7 @@ struct PrometheusBase *LibInit(struct PrometheusBase *pb __asm("d0"), APTR segli
         pb->pb_UtilityBase = NULL;
        }
 #if 1
-      else
+      else if (PCIEmulationWanted(sysb))
        {
         struct Library* FakePCIBase = MakeLibrary(&PCIVectors[0], &PCIInitData[0], 0, sizeof(struct PciBase), 0);
 

@@ -4,14 +4,18 @@ Components for the Prometheus PCI bridge with the FireStorm firmware.
 
 | Folder | What | Version |
 |---|---|---|
-| `PromLib/` | `prometheus.library`, the PCI bridge library | 4.8 |
+| `PromLib/` | `prometheus.library`, the PCI bridge library | 4.9 |
 | `PrometheusCard/` | `Picasso96/Prometheus.card`, the card driver for graphics cards on the bridge (Voodoo, ViRGE, Permedia2), with the DMA memory functions used by `Prm_AllocDMABuffer` | 8.0 |
 | `Permedia2Chip/` | `Picasso96/3DLabsPermedia2.chip`, the Picasso96 chip driver for Permedia2 cards | 7.18 |
 | `ne2000/` | `prm-rtl8029.device`, the SANA-II driver for RTL8029 (NE2000) network cards | see `ne2000/release_notes` |
 
 Sources only: the built files are not in this repository.
 
-## prometheus.library 4.8
+## prometheus.library 4.9
+
+New in 4.9: the pci.library emulation and its FindConfigDev patch are off
+by default. Set `ENV:Prometheus/PCIEmulation` to 1 before the library loads
+to get them.
 
 `driver_2.c` is the library; `driver_2_47_to_48.diff` shows the changes
 from 4.7.
